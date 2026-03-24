@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foydalanuvchilar Jadvali (Admin)</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .table-card {
+            background: #fff;
+            width: 95%;
+            max-width: 900px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        th {
+            background: #2575fc;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        button.action-btn {
+            padding: 5px 10px;
+            margin: 2px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .edit-btn { background: #28a745; }
+        .edit-btn:hover { background: #218838; }
+        .delete-btn { background: #dc3545; }
+        .delete-btn:hover { background: #c82333; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr { display: block; width: 100%; }
+            thead tr { display: none; }
+            tr { margin-bottom: 15px; border-bottom: 2px solid #ccc; }
+            td { text-align: right; padding-left: 50%; position: relative; }
+            td::before { content: attr(data-label); position: absolute; left: 15px; width: 45%; font-weight: bold; text-align: left; }
+        }
+
+        .back-button {
+            display: block;
+            margin: 20px auto 0;
+            padding: 12px 25px;
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .back-button:hover { background: #0056b3; }
+
+    </style>
+</head>
+<body>
+
+    <div class="table-card">
+        <h2>Ro‘yxatdan o‘tgan foydalanuvchilar (Admin)</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ism</th>
+                    <th>Email</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <button class="back-button" onclick="goBack()">Orqaga</button>
+    </div>
+
+    <script>
+        const tableBody = document.getElementById('tableBody');
+
+        // LocalStorage dan foydalanuvchilar ro'yxatini olish
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        function renderTable() {
+            tableBody.innerHTML = '';
+            users.forEach((user, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td data-label="#">${index + 1}</td>
+                    <td data-label="Ism">${user.name}</td>
+                    <td data-label="Email">${user.email}</td>
+                    <td data-label="Amallar">
+                        <button class="action-btn edit-btn" onclick="editUser(${index})">Tahrirlash</button>
+                        <button class="action-btn delete-btn" onclick="deleteUser(${index})">O‘chirish</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function deleteUser(index) {
+            if(confirm('Haqiqatan ham foydalanuvchini o‘chirmoqchimisiz?')) {
+                users.splice(index, 1);
+                localStorage.setItem('users', JSON.stringify(users));
+                renderTable();
+            }
+        }
+
+        function editUser(index) {
+            const newName = prompt("Yangi ism kiriting:", users[index].name);
+            const newEmail = prompt("Yangi email kiriting:", users[index].email);
+
+            if(newName && newEmail) {
+                users[index].name = newName;
+                users[index].email = newEmail;
+                localStorage.setItem('users', JSON.stringify(users));
+                renderTable();
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        renderTable();
+    </script>
+
+</body>
+</html>
